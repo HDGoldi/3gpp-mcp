@@ -90,16 +90,18 @@ function createServer(keyId: string): Server {
       const result = await findSpecClause(query, topK, supabase, config.openaiApiKey);
 
       if (isToolError(result)) {
-        logQuery(supabase, query, null, false, keyId);
+        logQuery(supabase, query, null, false, null, keyId);
         return { content: [{ type: 'text', text: result.error }], isError: true };
       }
 
-      const corpusMiss = result._debug?.corpus_miss ?? false;
-      logQuery(supabase, query, result.results, corpusMiss, keyId);
+      logQuery(supabase, query, result.results, result.corpus_miss, result.max_score, keyId);
 
-      const payload: Record<string, unknown> = { results: result.results };
-      if (result._warn) payload._warn = result._warn;
-      if (result._debug) payload._debug = result._debug;
+      const payload: Record<string, unknown> = {
+        results: result.results,
+        corpus_miss: result.corpus_miss,
+        max_score: result.max_score,
+      };
+      if (result.suggestion) payload.suggestion = result.suggestion;
 
       return { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] };
     }

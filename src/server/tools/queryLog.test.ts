@@ -8,7 +8,7 @@ describe('logQuery', () => {
       from: vi.fn().mockReturnValue({ insert: insertMock }),
     } as any;
 
-    logQuery(supabase, 'test query', null, false, 'key-1');
+    logQuery(supabase, 'test query', null, false, 0.82, 'key-1');
 
     // Wait for the fire-and-forget promise
     await new Promise((r) => setTimeout(r, 10));
@@ -18,6 +18,7 @@ describe('logQuery', () => {
       query_text: 'test query',
       results: null,
       corpus_miss: false,
+      max_score: 0.82,
       api_key_id: 'key-1',
     });
   });
@@ -28,7 +29,7 @@ describe('logQuery', () => {
       from: vi.fn().mockReturnValue({ insert: insertMock }),
     } as any;
 
-    expect(() => logQuery(supabase, 'test', null, false, 'key-1')).not.toThrow();
+    expect(() => logQuery(supabase, 'test', null, false, null, 'key-1')).not.toThrow();
     await new Promise((r) => setTimeout(r, 10));
   });
 });
