@@ -1,0 +1,30 @@
+{
+  "name": "3gpp-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for verbatim 3GPP specification lookup",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server/index.js",
+    "dev": "node --watch --experimental-strip-types src/server/index.ts",
+    "ingest": "node --experimental-strip-types src/ingest/pipeline.ts",
+    "create-key": "node --experimental-strip-types scripts/create-key.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "canvas": "^3.1.0",
+    "openai": "^4.98.0",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
+  }
+}
