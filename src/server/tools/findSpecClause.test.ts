@@ -119,13 +119,16 @@ describe('findSpecClause', () => {
     expect(result).toHaveProperty('_warn');
   });
 
-  test('corpus miss: max vector score < 0.75 triggers _debug', async () => {
+  test('corpus miss: max vector score < 0.75 sets corpus_miss: true with suggestion', async () => {
     const sb = mockSupabase([
       makeResult({ vector_score: 0.6, kw_score: 0.1 }),
     ]);
     const result = await findSpecClause('some obscure query about something', 3, sb, 'key');
-    expect(result).toHaveProperty('_debug');
-    expect((result as any)._debug.corpus_miss).toBe(true);
+    expect(result).not.toHaveProperty('_debug');
+    expect(result).toHaveProperty('corpus_miss', true);
+    expect(result).toHaveProperty('max_score');
+    expect((result as any).max_score).toBeLessThan(0.75);
+    expect(result).toHaveProperty('suggestion');
   });
 
   test('successful search returns results with citation format', async () => {
@@ -136,5 +139,18 @@ describe('findSpecClause', () => {
     expect(result).toHaveProperty('results');
     const res = (result as any).results[0];
     expect(res.citation).toBe('TS29274 §7.2.3 (Rel-19.4.0)');
+    expect(result).toHaveProperty('corpus_miss');
+    expect(result).toHaveProperty('max_score');
+  });
+
+  test('high-confidence response has corpus_miss: false and no suggestion', async () => {
+    const sb = mockSupabase([
+      makeResult({ vector_score: 0.9, kw_score: 0.5 }),
+    ]);
+    const result = await findSpecClause('GTPv2-C S-GW Delete Session Request handling', 3, sb, 'key');
+    expect(result).toHaveProperty('corpus_miss', false);
+    expect(result).toHaveProperty('max_score');
+    expect((result as any).max_score).toBeGreaterThanOrEqual(0.75);
+    expect(result).not.toHaveProperty('suggestion');
   });
 });

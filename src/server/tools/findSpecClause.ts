@@ -23,8 +23,8 @@ export function hybridFuse(results: HybridResult[]): HybridResult[] {
   const rangeKw = maxKw - minKw;
 
   for (const r of results) {
-    const normVec = rangeVec === 0 ? 0 : (r.vector_score - minVec) / rangeVec;
-    const normKw = rangeKw === 0 ? 0 : (r.kw_score - minKw) / rangeKw;
+    const normVec = (r.vector_score - minVec) / Math.max(rangeVec, 0.01);
+    const normKw = (r.kw_score - minKw) / Math.max(rangeKw, 0.01);
     r.final_score = 0.7 * normVec + 0.3 * normKw;
   }
 
@@ -85,7 +85,14 @@ export async function findSpecClause(
     score: r.final_score ?? 0,
   }));
 
-  const response: FindSpecClauseResponse = { results };
+  const maxVecScore = Math.max(...fused.map((r) => r.vector_score));
+  const corpusMiss = maxVecScore < 0.75;
+
+  const response: FindSpecClauseResponse = {
+    results,
+    corpus_miss: corpusMiss,
+    max_score: maxVecScore,
+  };
 
   // Terse-query guard
   const wordCount = query.trim().split(/\s+/).length;
@@ -94,14 +101,9 @@ export async function findSpecClause(
       "Query is short — include protocol name and action context for better results. Example: 'GTPv2-C S-GW Delete Session Request missing TEID handling' rather than 'missing TEID'.";
   }
 
-  // Corpus miss detection — use max raw vector_score across all candidates
-  const maxVecScore = Math.max(...fused.map((r) => r.vector_score));
-  if (maxVecScore < 0.75) {
-    response._debug = {
-      corpus_miss: true,
-      max_score: maxVecScore,
-      suggestion: 'Results are low-confidence. Try list_specs() to check corpus coverage, then rephrase the query or request corpus expansion.',
-    };
+  // D-09: suggestion only on corpus miss
+  if (corpusMiss) {
+    response.suggestion = 'Results are low-confidence. Try list_specs() to check corpus coverage, then rephrase the query or request corpus expansion.';
   }
 
   return response;
