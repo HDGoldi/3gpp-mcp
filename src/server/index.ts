@@ -1,0 +1,195 @@
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { loadConfig } from '../shared/config.js';
+import { extractBearerToken, validateToken } from './auth.js';
+import { findSpecClause } from './tools/findSpecClause.js';
+import { listSpecs } from './tools/listSpecs.js';
+import { logQuery } from './tools/queryLog.js';
+import type { ToolError } from '../shared/types.js';
+
+const TOOL_DESCRIPTIONS = {
+  find_spec_clause:
+    "Search 3GPP specifications for verbatim clauses matching a natural-language question or exact spec citation (e.g. 'TS 29.274 section 7.2.3'). Use for any question about protocol behavior, compliance requirements, or spec text. Returns exact verbatim text with spec ID, release, section number, page, and a pre-formatted citation string ready to paste into emails or reports.",
+  list_specs:
+    'List all 3GPP specifications currently indexed in the corpus. Use to check corpus coverage before a specific query, or when find_spec_clause returns low-confidence results. Shows spec ID, title, release version, chunk count, and when each spec was last ingested.',
+} as const;
+
+const PARAM_DESCRIPTIONS = {
+  query:
+    "Natural-language question about 3GPP protocol behavior, or an exact spec citation like 'TS 29.274 section 7.2.3'. Include the protocol name and action (e.g., 'GTPv2-C S-GW Delete Session Request handling').",
+  top_k:
+    'Number of results to return. Default 3. Increase to 5-10 when you want broader coverage of a topic across multiple sections.',
+} as const;
+
+function isToolError(v: unknown): v is ToolError {
+  return typeof v === 'object' && v !== null && 'code' in v && 'error' in v;
+}
+
+const config = loadConfig();
+const supabase = createClient(config.supabaseUrl, config.supabaseServiceKey);
+const app = express();
+
+app.use(express.json()); // C1: Parse JSON request bodies
+
+// Store transports and session metadata
+const transports = new Map<string, StreamableHTTPServerTransport>();
+const sessionKeyIds = new Map<string, string>(); // session → api_key_id
+const sessionLastActivity = new Map<string, number>();
+
+// M4: Session TTL cleanup (30 min)
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, ts] of sessionLastActivity) {
+    if (now - ts > 30 * 60 * 1000) {
+      transports.get(id)?.close();
+      transports.delete(id);
+      sessionKeyIds.delete(id);
+      sessionLastActivity.delete(id);
+    }
+  }
+}, 60_000);
+
+function createServer(keyId: string): Server {
+  const server = new Server(
+    { name: '3gpp-mcp', version: '1.0.0' },
+    { capabilities: { tools: {} } },
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: [
+      {
+        name: 'find_spec_clause',
+        description: TOOL_DESCRIPTIONS.find_spec_clause,
+        inputSchema: {
+          type: 'object' as const,
+          properties: {
+            query: { type: 'string', description: PARAM_DESCRIPTIONS.query },
+            top_k: { type: 'number', description: PARAM_DESCRIPTIONS.top_k },
+          },
+          required: ['query'],
+        },
+      },
+      {
+        name: 'list_specs',
+        description: TOOL_DESCRIPTIONS.list_specs,
+        inputSchema: { type: 'object' as const, properties: {} },
+      },
+    ],
+  }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    const { name, arguments: args } = request.params;
+
+    if (name === 'find_spec_clause') {
+      const query = (args?.query as string) ?? '';
+      const topK = (args?.top_k as number) ?? 3;
+      const result = await findSpecClause(query, topK, supabase, config.openaiApiKey);
+
+      if (isToolError(result)) {
+        logQuery(supabase, query, null, false, keyId);
+        return { content: [{ type: 'text', text: result.error }], isError: true };
+      }
+
+      const corpusMiss = result._debug?.corpus_miss ?? false;
+      logQuery(supabase, query, result.results, corpusMiss, keyId);
+
+      const payload: Record<string, unknown> = { results: result.results };
+      if (result._warn) payload._warn = result._warn;
+      if (result._debug) payload._debug = result._debug;
+
+      return { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] };
+    }
+
+    if (name === 'list_specs') {
+      const specs = await listSpecs(supabase);
+      return { content: [{ type: 'text', text: JSON.stringify(specs, null, 2) }] };
+    }
+
+    return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true };
+  });
+
+  return server;
+}
+
+// Auth middleware — C2: store keyId for downstream use
+app.use('/mcp', async (req, res, next) => {
+  const token = extractBearerToken(req.headers.authorization);
+  if (!token) {
+    res.status(401).json({ error: 'Missing Bearer token' });
+    return;
+  }
+  const { valid, keyId } = await validateToken(token, supabase);
+  if (!valid) {
+    res.status(401).json({ error: 'Invalid or revoked API key' });
+    return;
+  }
+  res.locals.keyId = keyId;
+  next();
+});
+
+// Handle POST /mcp — main MCP endpoint
+app.post('/mcp', async (req, res) => {
+  const sessionId = req.headers['mcp-session-id'] as string | undefined;
+  let transport: StreamableHTTPServerTransport;
+
+  if (sessionId && transports.has(sessionId)) {
+    transport = transports.get(sessionId)!;
+    sessionLastActivity.set(sessionId, Date.now());
+  } else if (!sessionId) {
+    const keyId = res.locals.keyId as string;
+    transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID() });
+    const server = createServer(keyId);
+    await server.connect(transport);
+    if (transport.sessionId) {
+      transports.set(transport.sessionId, transport);
+      sessionKeyIds.set(transport.sessionId, keyId);
+      sessionLastActivity.set(transport.sessionId, Date.now());
+      transport.onclose = () => {
+        if (transport.sessionId) {
+          transports.delete(transport.sessionId);
+          sessionKeyIds.delete(transport.sessionId);
+          sessionLastActivity.delete(transport.sessionId);
+        }
+      };
+    }
+  } else {
+    res.status(404).json({ error: 'Session not found' });
+    return;
+  }
+
+  await transport.handleRequest(req, res, req.body);
+});
+
+// Handle GET /mcp — SSE stream for server-initiated messages
+app.get('/mcp', async (req, res) => {
+  const sessionId = req.headers['mcp-session-id'] as string | undefined;
+  if (!sessionId || !transports.has(sessionId)) {
+    res.status(404).json({ error: 'Session not found' });
+    return;
+  }
+  sessionLastActivity.set(sessionId, Date.now());
+  await transports.get(sessionId)!.handleRequest(req, res);
+});
+
+// Handle DELETE /mcp — session termination
+app.delete('/mcp', async (req, res) => {
+  const sessionId = req.headers['mcp-session-id'] as string | undefined;
+  if (!sessionId || !transports.has(sessionId)) {
+    res.status(404).json({ error: 'Session not found' });
+    return;
+  }
+  const transport = transports.get(sessionId)!;
+  await transport.close();
+  transports.delete(sessionId);
+  sessionKeyIds.delete(sessionId);
+  sessionLastActivity.delete(sessionId);
+  res.status(200).json({ ok: true });
+});
+
+app.listen(config.port, () => {
+  console.log(`3gpp-mcp server listening on port ${config.port}`);
+});
