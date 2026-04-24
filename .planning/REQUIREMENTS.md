@@ -82,34 +82,36 @@
 
 ## Traceability
 
-| Requirement | Phase | Status |
-|-------------|-------|--------|
-| VAL-01 | Phase 1 | Pending |
-| VAL-02 | Phase 1 | Pending |
-| VAL-03 | Phase 1 | Pending |
-| VAL-04 | Phase 1 | Pending |
-| CORP-01 | Phase 1 | Pending |
-| CORP-03 | Phase 1 | Pending |
-| SRCH-01 | Phase 1 | Pending |
-| SRCH-02 | Phase 1 | Pending |
-| SRCH-03 | Phase 1 | Pending |
-| OBS-01 | Phase 1 | Pending |
-| OBS-02 | Phase 1 | Pending |
-| OBS-03 | Phase 1 | Pending |
-| AUTH-01 | Phase 2 | Pending |
-| AUTH-02 | Phase 2 | Pending |
-| AUTH-03 | Phase 2 | Pending |
-| SRCH-04 | Phase 2 | Pending |
-| CORP-02 | Phase 2 | Pending |
-| DX-01 | Phase 3 | Pending |
-| DX-02 | Phase 3 | Pending |
-| DX-03 | Phase 3 | Pending |
+See: .planning/ROADMAP.md for phase goals and success criteria.
+
+| Requirement | Phase | Phase Name | Status |
+|-------------|-------|------------|--------|
+| VAL-01 | Phase 1 | Validation | Pending |
+| VAL-02 | Phase 1 | Validation | Pending |
+| VAL-03 | Phase 1 | Validation | Pending |
+| VAL-04 | Phase 1 | Validation | Pending |
+| CORP-01 | Phase 1 | Validation | Pending |
+| CORP-03 | Phase 1 | Validation | Pending |
+| SRCH-01 | Phase 1 | Validation | Pending |
+| SRCH-02 | Phase 1 | Validation | Pending |
+| SRCH-03 | Phase 1 | Validation | Pending |
+| OBS-01 | Phase 1 | Validation | Pending |
+| OBS-02 | Phase 1 | Validation | Pending |
+| OBS-03 | Phase 1 | Validation | Pending |
+| AUTH-01 | Phase 2 | Corpus and Features | Pending |
+| AUTH-02 | Phase 2 | Corpus and Features | Pending |
+| AUTH-03 | Phase 2 | Corpus and Features | Pending |
+| SRCH-04 | Phase 2 | Corpus and Features | Pending |
+| CORP-02 | Phase 2 | Corpus and Features | Pending |
+| DX-01 | Phase 3 | Internal Rollout | Pending |
+| DX-02 | Phase 3 | Internal Rollout | Pending |
+| DX-03 | Phase 3 | Internal Rollout | Pending |
 
 **Coverage:**
 - v1 requirements: 20 total
 - Mapped to phases: 20
-- Unmapped: 0 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-24*
-*Last updated: 2026-04-24 after initial definition*
+*Last updated: 2026-04-24 — traceability updated with phase names after roadmap creation*
