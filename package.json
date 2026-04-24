@@ -10,12 +10,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "@supabase/supabase-js": "^2.49.4",
-    "canvas": "^3.1.0",
     "express": "^5.1.0",
     "openai": "^4.96.0",
     "pdfjs-dist": "^4.10.38"
+  },
+  "optionalDependencies": {
+    "canvas": "^3.1.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.2",

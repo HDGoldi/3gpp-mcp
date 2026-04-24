@@ -44,6 +44,7 @@ export interface QueryLog {
   results: SearchResult[] | null;
   corpus_miss: boolean;
   api_key_id: string;
+  max_score: number | null;
 }
 
 export interface ToolError {
@@ -54,11 +55,9 @@ export interface ToolError {
 export interface FindSpecClauseResponse {
   results: SearchResult[];
   _warn?: string;
-  _debug?: {
-    corpus_miss: boolean;
-    max_score: number;
-    suggestion: string;
-  };
+  corpus_miss: boolean;
+  max_score: number;
+  suggestion?: string;
 }
 
 export interface HybridResult {
