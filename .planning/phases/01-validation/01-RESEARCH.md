@@ -622,17 +622,17 @@ describe.skipIf(!hasCredentials)('Integration: find_spec_clause', () => {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **migrate.ts execution approach**
+1. **migrate.ts execution approach** -- RESOLVED
    - What we know: `supabase-js` v2 has no `query(sql)` method; executing raw SQL requires either the Management API or a pre-existing `exec_sql` RPC
-   - What's unclear: Does the team need automated migration execution, or is manual SQL editor application acceptable for Phase 1?
-   - Recommendation: Plan for `migrate.ts` as a SQL printer (prints the file contents + instructions); if automation is required, note this as a blocker and add an `exec_sql` helper function to the migration plan
+   - What was unclear: Does the team need automated migration execution, or is manual SQL editor application acceptable for Phase 1?
+   - **Resolution (D-06 clarification):** Use the `pg` npm package with a `DATABASE_URL` env var. `migrate.ts` connects to Postgres via `pg.Client`, reads SQL files in order, and executes each with `client.query(sql)`. Fully automated -- not a printer. Plan 01-02 implements this.
 
-2. **Railway deployment**
+2. **Railway deployment** -- RESOLVED
    - What we know: Railway CLI not installed locally; no `railway.toml` exists in the repo
-   - What's unclear: Is there an existing Railway project linked to this repo, or does setup need to start from scratch?
-   - Recommendation: The plan should include a Railway setup task (install CLI, link project, set env vars) as a prerequisite for the deployment success criterion
+   - What was unclear: Is there an existing Railway project linked to this repo, or does setup need to start from scratch?
+   - **Resolution:** Plan 01-06 created to cover Railway deployment. Includes `railway.toml` creation, Railway CLI setup as a checkpoint:human-action, env var configuration, and 90-second idle SSE connection validation.
 
 ---
 
