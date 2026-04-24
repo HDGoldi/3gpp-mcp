@@ -7,8 +7,8 @@
 
 ### Validation & Infrastructure
 
-- [ ] **VAL-01**: MCP SDK upgrades from 1.12.1 to 1.29.0 with security fix applied and `.reject()` → `.decline()` rename resolved
-- [ ] **VAL-02**: `canvas` package moved to `optionalDependencies` so Railway build succeeds without native Cairo toolchain
+- [x] **VAL-01**: MCP SDK upgrades from 1.12.1 to 1.29.0 with security fix applied and `.reject()` → `.decline()` rename resolved
+- [x] **VAL-02**: `canvas` package moved to `optionalDependencies` so Railway build succeeds without native Cairo toolchain
 - [ ] **VAL-03**: Ingestion pipeline retries embed and upsert operations (3 attempts, exponential backoff) so a transient OpenAI 429 or Supabase timeout does not discard an entire spec's work
 - [ ] **VAL-04**: Server exposes `GET /health` endpoint returning `{ ok: true, sessions: number }` for Railway zero-downtime rolling deploys
 
@@ -22,7 +22,7 @@
 
 - [ ] **SRCH-01**: `find_spec_clause` accepts an optional `release` parameter to scope results to a specific spec release (prevents citing wrong generation in dispute emails)
 - [ ] **SRCH-02**: `find_spec_clause` accepts an optional `spec_id` parameter to scope results to a specific spec
-- [ ] **SRCH-03**: `corpus_miss` is a first-class field in `find_spec_clause` responses, not buried in `_debug`, so engineers see a visible low-confidence warning
+- [x] **SRCH-03**: `corpus_miss` is a first-class field in `find_spec_clause` responses, not buried in `_debug`, so engineers see a visible low-confidence warning
 - [ ] **SRCH-04**: A third MCP tool `get_spec_section(spec_id, release, section_number)` provides direct section lookup with no embedding call and no OpenAI cost
 
 ### Observability
