@@ -10,6 +10,9 @@ const ERROR_MESSAGES: Record<ToolError['code'], string> = {
     'No matching clauses found for your query. The corpus may not cover this topic yet. Run list_specs() to see what\'s indexed, or check CORPUS.md to request a spec addition.',
   DB_ERROR:
     'Database query failed (transient error). Your query was not completed. Try again. If this error repeats, contact @jan on Slack.',
+  // NOT_FOUND is used by getSpecSection; included here to keep Record exhaustive
+  NOT_FOUND:
+    'Section not found. Try find_spec_clause() for semantic search or list_specs() to verify coverage.',
 };
 
 export function hybridFuse(results: HybridResult[]): HybridResult[] {

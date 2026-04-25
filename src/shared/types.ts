@@ -49,7 +49,13 @@ export interface QueryLog {
 
 export interface ToolError {
   error: string;
-  code: 'EMBEDDING_FAILURE' | 'NO_RESULTS' | 'DB_ERROR';
+  code: 'EMBEDDING_FAILURE' | 'NO_RESULTS' | 'DB_ERROR' | 'NOT_FOUND';
+}
+
+export interface GetSpecSectionResponse {
+  results: SearchResult[];
+  truncated?: boolean;
+  note?: string;
 }
 
 export interface FindSpecClauseResponse {
