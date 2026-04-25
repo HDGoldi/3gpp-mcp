@@ -33,7 +33,7 @@ Plans:
 - [x] 01-02-PLAN.md — Schema migrations + automated migration runner (pg) + DB apply
 - [x] 01-03-PLAN.md — Server features: health, SSE, search params, queryLog, OBS-03
 - [x] 01-04-PLAN.md — Ingestion pipeline hardening: retry + chunk assertion
-- [ ] 01-05-PLAN.md — Integration tests + live credential verification
+- [x] 01-05-PLAN.md — Integration tests + live credential verification
 - [ ] 01-06-PLAN.md — Railway deployment + 90s idle SSE validation
 
 ### Phase 2: Corpus and Features

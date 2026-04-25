@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
 stopped_at: Completed 01-validation/01-04-PLAN.md
-last_updated: "2026-04-25T10:25:09.493Z"
+last_updated: "2026-04-25T10:29:05.469Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 5
+  percent: 83
 ---
 
 # Project State
@@ -39,7 +39,7 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 01 (validation) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 
 - **Active phase:** 01-validation
 - **Active plan:** 01-05 (next)
@@ -52,6 +52,7 @@ Plan: 4 of 6
 | 01-validation | 01 | 8min | 2 | 5 |
 | 01-validation | 03 | 8min | 2 | 5 |
 | 01-validation | 04 | 15min | 2 | 4 |
+| 01-validation | 05 | 2min | 1 | 3 |
 
 ## Accumulated Context
 
@@ -70,6 +71,9 @@ Plan: 4 of 6
 - Fake timers required for retry tests — real setTimeout delays (2+4+8s) exceed vitest 5s default timeout — completed in 01-04
 - onRetry callback on embedChunks propagates retry events to pipeline logger without coupling embed module to console — matches DI pattern — completed in 01-04
 - Attach rejection handler before vi.runAllTimersAsync() in throws test to avoid unhandled rejection warning in vitest — completed in 01-04
+- Dynamic import inside test body defers loadConfig() — prevents test suite crash when env vars are absent — completed in 01-05
+- describe.skipIf at suite level for integration tests — cleaner skip reporting and prevents credential exposure in CI — completed in 01-05
+- OBS-03 integration test uses insert+delete probe — verifies write path without leaving test data in production tables — completed in 01-05
 
 ### Known Risks
 
@@ -82,6 +86,6 @@ Plan: 4 of 6
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 01-04 complete
-**Stopped at:** Completed 01-validation/01-04-PLAN.md
-**Next action:** Execute 01-05
+**Last updated:** 2026-04-25 — 01-05 Task 1 complete, paused at checkpoint
+**Stopped at:** Checkpoint in 01-validation/01-05-PLAN.md (Task 2: human verification with real credentials)
+**Next action:** User runs ingestion + integration tests with real credentials, then resumes 01-05 Task 2
