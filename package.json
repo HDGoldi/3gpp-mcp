@@ -6,6 +6,7 @@
     "start": "node dist/server/index.js",
     "ingest": "node dist/ingest/index.js",
     "create-key": "node dist/scripts/create-key.js",
+    "curl-check": "node dist/scripts/curl-check.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "migrate": "node dist/scripts/migrate.js"
