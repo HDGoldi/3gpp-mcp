@@ -45,11 +45,11 @@ Plans:
   2. `get_spec_section("TS29274", "16", "7.2.3")` returns the verbatim section text with no OpenAI call made (verified by cost dashboard)
   3. A script that fires 70 requests per minute against the server with a valid API key receives 429 responses after the 60th request, and the server process remains stable
   4. A misconfigured MCP client that re-initializes on every call receives a 503 after opening 100 concurrent sessions, and the server does not accumulate memory beyond that cap
-**Plans:** 4 plans
+**Plans:** 3/4 plans executed
 
 Plans:
 - [x] 02-01-PLAN.md — Server hardening: rate limiting, auth token cache, session cap
-- [ ] 02-02-PLAN.md — get_spec_section tool with prefix match and NOT_FOUND error
+- [x] 02-02-PLAN.md — get_spec_section tool with prefix match and NOT_FOUND error
 - [x] 02-03-PLAN.md — Corpus preparation: URL validation script + 24-spec corpus.ts
 - [ ] 02-04-PLAN.md — Full corpus ingest + Railway deployment
 
@@ -99,7 +99,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Validation | 6/6 | Complete | 2026-04-25 |
-| 2. Corpus and Features | 2/4 | In Progress | - |
+| 2. Corpus and Features | 3/4 | In Progress|  |
 | 3. Internal Rollout | 0/? | Not started | - |
 
 ---

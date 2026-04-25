@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-04-25T16:00:00.000Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-04-25T15:19:00.053Z"
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 10
-  completed_plans: 8
-  percent: 80
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
@@ -39,10 +39,10 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 02 (corpus-and-features) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 
 - **Active phase:** 02-corpus-and-features (in progress)
-- **Active plan:** None — 02-03 finished; 02-02 and 02-04 remain
+- **Active plan:** None — 02-01, 02-02, 02-03 finished; only 02-04 remains
 - **Blocking issues:** None
 
 ## Performance Metrics
@@ -56,6 +56,7 @@ Plan: 3 of 4
 | 01-validation | 06 | 45min | 3 | 1 |
 | 02-corpus-and-features | 01 | 5min | 2 | 8 |
 | 02-corpus-and-features | 03 | 5min | 2 | 3 |
+| 02-corpus-and-features | 02 | 2min | 2 | 5 |
 
 ## Accumulated Context
 
@@ -90,6 +91,7 @@ Plan: 3 of 4
 - curl-check.ts is a standalone pre-ingest validator (not wired into ingest) — operator runs it manually before npm run ingest; AbortSignal.timeout(10_000) prevents hangs — completed in 02-03
 - TS 29.274 @ 19.4.0 was the only exact duplicate in the 24-entry user-provided list; 23 new entries added, corpus expanded to 26 total — completed in 02-03
 - corpus supports multiple releases of the same specId — TS 29.060 (Rel-17.4.0 + Rel-19.0.0) and TS 29.272 (Rel-17.5.0 + Rel-19.3.0) both present — completed in 02-03
+- .like() (case-sensitive) used for section_number prefix match in getSpecSection — section numbers are ASCII-only decimals; ERROR_MESSAGES record in findSpecClause.ts kept exhaustive over updated ToolError union by adding NOT_FOUND entry — completed in 02-02
 
 ### Known Risks
 
@@ -102,6 +104,6 @@ Plan: 3 of 4
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 02-03 complete; corpus expanded to 26 entries, all URLs validated live
-**Stopped at:** Completed 02-03-PLAN.md
-**Next action:** Execute 02-02 (get_spec_section tool)
+**Last updated:** 2026-04-25 — 02-02 complete; get_spec_section tool live, 3 MCP tools now registered
+**Stopped at:** Completed 02-02-PLAN.md
+**Next action:** Execute 02-04 (README + CORPUS.md — final plan of phase 2)
