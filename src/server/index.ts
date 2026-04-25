@@ -69,6 +69,8 @@ function createServer(keyId: string): Server {
           properties: {
             query: { type: 'string', description: PARAM_DESCRIPTIONS.query },
             top_k: { type: 'number', description: PARAM_DESCRIPTIONS.top_k },
+            release: { type: 'string', description: 'Optional: scope results to a specific release version, e.g. "19.4.0"' },
+            spec_id: { type: 'string', description: 'Optional: scope results to a specific spec, e.g. "TS 29.274" or "TS29274"' },
           },
           required: ['query'],
         },
@@ -87,20 +89,24 @@ function createServer(keyId: string): Server {
     if (name === 'find_spec_clause') {
       const query = (args?.query as string) ?? '';
       const topK = (args?.top_k as number) ?? 3;
-      const result = await findSpecClause(query, topK, supabase, config.openaiApiKey);
+      const release = args?.release as string | undefined;
+      const specId = args?.spec_id as string | undefined;
+      const options = (release || specId) ? { release, spec_id: specId } : undefined;
+      const result = await findSpecClause(query, topK, supabase, config.openaiApiKey, options);
 
       if (isToolError(result)) {
-        logQuery(supabase, query, null, false, null, keyId);
+        logQuery(supabase, query, null, false, keyId, null);
         return { content: [{ type: 'text', text: result.error }], isError: true };
       }
 
-      logQuery(supabase, query, result.results, result.corpus_miss, result.max_score, keyId);
+      logQuery(supabase, query, result.results, result.corpus_miss, keyId, result.max_score);
 
       const payload: Record<string, unknown> = {
         results: result.results,
         corpus_miss: result.corpus_miss,
         max_score: result.max_score,
       };
+      if (result._warn) payload._warn = result._warn;
       if (result.suggestion) payload.suggestion = result.suggestion;
 
       return { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }] };
@@ -116,6 +122,11 @@ function createServer(keyId: string): Server {
 
   return server;
 }
+
+// VAL-04: Health check — before auth middleware, no auth required
+app.get('/health', (_req, res) => {
+  res.json({ ok: true, sessions: transports.size });
+});
 
 // Auth middleware — C2: store keyId for downstream use
 app.use('/mcp', async (req, res, next) => {
@@ -174,6 +185,15 @@ app.get('/mcp', async (req, res) => {
     return;
   }
   sessionLastActivity.set(sessionId, Date.now());
+
+  // D-11: SSE keep-alive to prevent Railway 60s proxy timeout
+  const keepAlive = setInterval(() => {
+    if (!res.writableEnded) {
+      res.write(': keep-alive\n\n');
+    }
+  }, 30_000);
+  res.on('close', () => clearInterval(keepAlive));
+
   await transports.get(sessionId)!.handleRequest(req, res);
 });
 
@@ -192,6 +212,20 @@ app.delete('/mcp', async (req, res) => {
   res.status(200).json({ ok: true });
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, async () => {
   console.log(`3gpp-mcp server listening on port ${config.port}`);
+
+  // OBS-03: Verify query_logs write capability at startup
+  try {
+    const { data, error } = await supabase
+      .from('query_logs')
+      .insert({ query_text: '__startup_probe__', results: null, corpus_miss: false, api_key_id: null, max_score: null })
+      .select('id')
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'no data returned');
+    await supabase.from('query_logs').delete().eq('id', data.id);
+    console.log('[OBS-03] query_logs write check: OK');
+  } catch (err) {
+    console.warn(`[OBS-03] WARNING: query_logs write check FAILED — query logging may be broken: ${err instanceof Error ? err.message : err}`);
+  }
 });
