@@ -9,6 +9,7 @@ import { extractBearerToken, validateTokenCached } from './auth.js';
 import { rateLimitMiddleware } from './rateLimit.js';
 import { findSpecClause } from './tools/findSpecClause.js';
 import { listSpecs } from './tools/listSpecs.js';
+import { getSpecSection } from './tools/getSpecSection.js';
 import { logQuery } from './tools/queryLog.js';
 import type { ToolError } from '../shared/types.js';
 
@@ -17,6 +18,8 @@ const TOOL_DESCRIPTIONS = {
     "Search 3GPP specifications for verbatim clauses matching a natural-language question or exact spec citation (e.g. 'TS 29.274 section 7.2.3'). Use for any question about protocol behavior, compliance requirements, or spec text. Returns exact verbatim text with spec ID, release, section number, page, and a pre-formatted citation string ready to paste into emails or reports.",
   list_specs:
     'List all 3GPP specifications currently indexed in the corpus. Use to check corpus coverage before a specific query, or when find_spec_clause returns low-confidence results. Shows spec ID, title, release version, chunk count, and when each spec was last ingested.',
+  get_spec_section:
+    'Retrieve verbatim text for a specific 3GPP spec section by exact spec ID, release, and section number prefix. No embedding call — direct database lookup. Use when you know the exact section (e.g., "7.2.3") and want verbatim text without semantic search. Prefix matching: "7.2" returns 7.2, 7.2.1, 7.2.2, etc.',
 } as const;
 
 const PARAM_DESCRIPTIONS = {
@@ -84,6 +87,19 @@ function createServer(keyId: string): Server {
         description: TOOL_DESCRIPTIONS.list_specs,
         inputSchema: { type: 'object' as const, properties: {} },
       },
+      {
+        name: 'get_spec_section',
+        description: TOOL_DESCRIPTIONS.get_spec_section,
+        inputSchema: {
+          type: 'object' as const,
+          properties: {
+            spec_id: { type: 'string', description: 'Spec ID, e.g. "TS 29.274" or "TS29274"' },
+            release: { type: 'string', description: 'Release version, e.g. "19.4.0"' },
+            section_number: { type: 'string', description: 'Section number or prefix, e.g. "7.2.3" for exact or "7.2" for all subsections' },
+          },
+          required: ['spec_id', 'release', 'section_number'],
+        },
+      },
     ],
   }));
 
@@ -119,6 +135,17 @@ function createServer(keyId: string): Server {
     if (name === 'list_specs') {
       const specs = await listSpecs(supabase);
       return { content: [{ type: 'text', text: JSON.stringify(specs, null, 2) }] };
+    }
+
+    if (name === 'get_spec_section') {
+      const specId = (args?.spec_id as string) ?? '';
+      const release = (args?.release as string) ?? '';
+      const sectionNumber = (args?.section_number as string) ?? '';
+      const result = await getSpecSection(specId, release, sectionNumber, supabase);
+      if (isToolError(result)) {
+        return { content: [{ type: 'text', text: result.error }], isError: true };
+      }
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     }
 
     return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true };
