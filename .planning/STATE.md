@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Completed 01-validation/01-03-PLAN.md
-last_updated: "2026-04-25T10:19:50.889Z"
+stopped_at: Completed 01-validation/01-04-PLAN.md
+last_updated: "2026-04-25T10:25:09.493Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 3
-  percent: 50
+  completed_plans: 4
+  percent: 67
 ---
 
 # Project State
@@ -39,10 +39,10 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 01 (validation) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 
 - **Active phase:** 01-validation
-- **Active plan:** 01-04 (next)
+- **Active plan:** 01-05 (next)
 - **Blocking issues:** None
 
 ## Performance Metrics
@@ -51,6 +51,7 @@ Plan: 3 of 6
 |-------|------|----------|-------|-------|
 | 01-validation | 01 | 8min | 2 | 5 |
 | 01-validation | 03 | 8min | 2 | 5 |
+| 01-validation | 04 | 15min | 2 | 4 |
 
 ## Accumulated Context
 
@@ -66,6 +67,9 @@ Plan: 3 of 6
 - logQuery parameter order: apiKeyId (5th) before maxScore (6th) — matches index.ts call sites and DB column insert ordering — completed in 01-03
 - SSE keep-alive at 30s interval on GET /mcp — half of Railway 60s proxy timeout, cleared on connection close to prevent interval leak — completed in 01-03
 - OBS-03 startup probe is non-fatal: console.warn on failure, server continues — write path verified at startup without blocking traffic — completed in 01-03
+- Fake timers required for retry tests — real setTimeout delays (2+4+8s) exceed vitest 5s default timeout — completed in 01-04
+- onRetry callback on embedChunks propagates retry events to pipeline logger without coupling embed module to console — matches DI pattern — completed in 01-04
+- Attach rejection handler before vi.runAllTimersAsync() in throws test to avoid unhandled rejection warning in vitest — completed in 01-04
 
 ### Known Risks
 
@@ -78,6 +82,6 @@ Plan: 3 of 6
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 01-03 complete
-**Stopped at:** Completed 01-validation/01-03-PLAN.md
-**Next action:** Execute 01-04
+**Last updated:** 2026-04-25 — 01-04 complete
+**Stopped at:** Completed 01-validation/01-04-PLAN.md
+**Next action:** Execute 01-05
