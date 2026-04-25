@@ -12,21 +12,24 @@ Engineers can retrieve a verbatim, citable 3GPP spec clause from inside their AI
 
 ### Validated
 
-- ✓ Ingestion pipeline (fetch → parse → chunk → embed → upsert) — existing
-- ✓ `find_spec_clause()` MCP tool with hybrid search (0.7 vector + 0.3 keyword) — existing
-- ✓ `list_specs()` MCP tool — existing
-- ✓ Bearer token auth with SHA-256 hashing + revocation — existing
-- ✓ Query logging with corpus_miss flag — existing
-- ✓ Streamable HTTP MCP transport — existing
-- ✓ `create-key.ts` API key provisioning script — existing
+- ✓ Ingestion pipeline (fetch → parse → chunk → embed → upsert) — validated Phase 1 (170 chunks, 3 specs)
+- ✓ `find_spec_clause()` MCP tool with hybrid search (0.7 vector + 0.3 keyword) — validated Phase 1
+- ✓ `list_specs()` MCP tool — validated Phase 1
+- ✓ Bearer token auth with SHA-256 hashing + revocation — validated Phase 1
+- ✓ Query logging with corpus_miss flag + max_score — validated Phase 1
+- ✓ Streamable HTTP MCP transport with SSE keep-alive (90s+) — validated Phase 1
+- ✓ `create-key.ts` API key provisioning script — validated Phase 1
+- ✓ `GET /health` endpoint — validated Phase 1
+- ✓ OBS-03 startup probe — validated Phase 1
+- ✓ Railway deployment at https://3gpp-mcp-production.up.railway.app — validated Phase 1
+- ✓ Release/spec_id filter params on `find_spec_clause` — validated Phase 1
+- ✓ Retry logic with exponential backoff in embedChunks/upsertChunks — validated Phase 1
 
 ### Active
 
-- [ ] Validate and test the full stack end-to-end (never been run)
-- [ ] Ingest the full 24+ spec corpus (only 3 validation specs defined in design)
+- [ ] Ingest the full 24+ spec corpus (only 3 validation specs ingested in Phase 1)
 - [ ] README with config JSON snippet, example Q&A, and TTHW <2 min
 - [ ] CORPUS.md changelog at repo root
-- [ ] Deploy to Railway at a stable public URL
 - [ ] Get 3+ internal 1NCE engineers configured and sending real queries
 - [ ] Run 60 days of query logs to recalibrate corpus_miss threshold and corpus gaps
 
@@ -61,13 +64,13 @@ Engineers can retrieve a verbatim, citable 3GPP spec clause from inside their AI
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| TypeScript over Python | Better fit for hosted server, mature MCP SDK, easier Railway deploy | — Pending |
-| Hosted from day 1 | Zero-friction adoption (one URL in config), ready for 3gpp-mcp.com without rewrite | — Pending |
-| Hybrid search (0.7 vector + 0.3 kw) | Spec IDs and protocol names are exact-match queries where keyword dramatically outperforms vector-only | — Pending |
-| Supabase pgvector over ChromaDB | Combines vector search with full-text ranking in one hosted service; no extra infra | — Pending |
-| Start with 3 validation specs | Validate ingestion quality and search relevance before expanding to full corpus | — Pending |
-| Query logging from day 1 | Detect corpus gaps over time; recalibrate corpus_miss threshold after 60 days of real data | — Pending |
-| Section-boundary chunking | 3GPP PDF structure is section-numbered; heading detection by font size is reliable for this corpus | — Pending |
+| TypeScript over Python | Better fit for hosted server, mature MCP SDK, easier Railway deploy | ✓ Validated Phase 1 |
+| Hosted from day 1 | Zero-friction adoption (one URL in config), ready for 3gpp-mcp.com without rewrite | ✓ Validated Phase 1 — Railway live |
+| Hybrid search (0.7 vector + 0.3 kw) | Spec IDs and protocol names are exact-match queries where keyword dramatically outperforms vector-only | ✓ Validated Phase 1 |
+| Supabase pgvector over ChromaDB | Combines vector search with full-text ranking in one hosted service; no extra infra | ✓ Validated Phase 1 |
+| Start with 3 validation specs | Validate ingestion quality and search relevance before expanding to full corpus | ✓ Validated Phase 1 — 170 chunks ingested |
+| Query logging from day 1 | Detect corpus gaps over time; recalibrate corpus_miss threshold after 60 days of real data | ✓ Validated Phase 1 |
+| Section-boundary chunking | 3GPP PDF structure is section-numbered; heading detection by font size is reliable for this corpus | ✓ Validated Phase 1 — note: short specs may yield <50 chunks (TS29272: 38) |
 
 ## Evolution
 
