@@ -50,7 +50,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md — Server hardening: rate limiting, auth token cache, session cap
 - [ ] 02-02-PLAN.md — get_spec_section tool with prefix match and NOT_FOUND error
-- [ ] 02-03-PLAN.md — Corpus preparation: URL validation script + 24-spec corpus.ts
+- [x] 02-03-PLAN.md — Corpus preparation: URL validation script + 24-spec corpus.ts
 - [ ] 02-04-PLAN.md — Full corpus ingest + Railway deployment
 
 ### Phase 3: Internal Rollout
@@ -99,7 +99,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Validation | 6/6 | Complete | 2026-04-25 |
-| 2. Corpus and Features | 0/4 | Planned | - |
+| 2. Corpus and Features | 2/4 | In Progress | - |
 | 3. Internal Rollout | 0/? | Not started | - |
 
 ---

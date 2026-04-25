@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-04-25T15:06:45.983Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-04-25T16:00:00.000Z"
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 10
-  completed_plans: 7
-  percent: 70
+  completed_plans: 8
+  percent: 80
 ---
 
 # Project State
@@ -39,10 +39,10 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 02 (corpus-and-features) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 
-- **Active phase:** 01-validation (complete)
-- **Active plan:** None — phase finished
+- **Active phase:** 02-corpus-and-features (in progress)
+- **Active plan:** None — 02-03 finished; 02-02 and 02-04 remain
 - **Blocking issues:** None
 
 ## Performance Metrics
@@ -54,7 +54,8 @@ Plan: 2 of 4
 | 01-validation | 04 | 15min | 2 | 4 |
 | 01-validation | 05 | 30min | 2 | 6 |
 | 01-validation | 06 | 45min | 3 | 1 |
-| Phase 02-corpus-and-features P01 | 5min | 2 tasks | 8 files |
+| 02-corpus-and-features | 01 | 5min | 2 | 8 |
+| 02-corpus-and-features | 03 | 5min | 2 | 3 |
 
 ## Accumulated Context
 
@@ -86,6 +87,9 @@ Plan: 2 of 4
 - validateTokenCached uses SHA-256 hash as cache key — raw token never in process memory; consistent with DB storage model — completed in 02-01
 - VITEST guard on app.listen prevents port binding during test imports — cleaner than startServer() refactor — completed in 02-01
 - supertest installed as devDependency for end-to-end HTTP-level session cap test in index.test.ts — completed in 02-01
+- curl-check.ts is a standalone pre-ingest validator (not wired into ingest) — operator runs it manually before npm run ingest; AbortSignal.timeout(10_000) prevents hangs — completed in 02-03
+- TS 29.274 @ 19.4.0 was the only exact duplicate in the 24-entry user-provided list; 23 new entries added, corpus expanded to 26 total — completed in 02-03
+- corpus supports multiple releases of the same specId — TS 29.060 (Rel-17.4.0 + Rel-19.0.0) and TS 29.272 (Rel-17.5.0 + Rel-19.3.0) both present — completed in 02-03
 
 ### Known Risks
 
@@ -98,6 +102,6 @@ Plan: 2 of 4
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 02-01 complete; AUTH-01/02/03 server hardening implemented and tested
-**Stopped at:** Completed 02-01-PLAN.md
+**Last updated:** 2026-04-25 — 02-03 complete; corpus expanded to 26 entries, all URLs validated live
+**Stopped at:** Completed 02-03-PLAN.md
 **Next action:** Execute 02-02 (get_spec_section tool)
