@@ -48,7 +48,7 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Server hardening: rate limiting, auth token cache, session cap
+- [x] 02-01-PLAN.md — Server hardening: rate limiting, auth token cache, session cap
 - [ ] 02-02-PLAN.md — get_spec_section tool with prefix match and NOT_FOUND error
 - [ ] 02-03-PLAN.md — Corpus preparation: URL validation script + 24-spec corpus.ts
 - [ ] 02-04-PLAN.md — Full corpus ingest + Railway deployment

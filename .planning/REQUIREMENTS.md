@@ -33,9 +33,9 @@
 
 ### Auth & Security
 
-- [ ] **AUTH-01**: Server applies rate limiting of 60 requests per minute per API key, returning 429 when exceeded
-- [ ] **AUTH-02**: Auth middleware caches token hashes in process memory with a 5-minute TTL to eliminate a DB round-trip on every MCP request
-- [ ] **AUTH-03**: Server enforces a `MAX_SESSIONS = 100` cap on concurrent MCP sessions and returns 503 when exceeded, preventing unbounded session accumulation
+- [x] **AUTH-01**: Server applies rate limiting of 60 requests per minute per API key, returning 429 when exceeded
+- [x] **AUTH-02**: Auth middleware caches token hashes in process memory with a 5-minute TTL to eliminate a DB round-trip on every MCP request
+- [x] **AUTH-03**: Server enforces a `MAX_SESSIONS = 100` cap on concurrent MCP sessions and returns 503 when exceeded, preventing unbounded session accumulation
 
 ### Developer Experience
 

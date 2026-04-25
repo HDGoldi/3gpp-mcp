@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Phase 2 context gathered
-last_updated: "2026-04-25T14:56:52.778Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-04-25T15:06:45.983Z"
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 10
-  completed_plans: 6
-  percent: 60
+  completed_plans: 7
+  percent: 70
 ---
 
 # Project State
@@ -26,20 +26,20 @@ See: .planning/PROJECT.md
 
 **Core value:** Engineers can retrieve a verbatim, citable 3GPP spec clause from inside their AI coding tool in under 3 seconds — without leaving, without guessing, and without paraphrasing.
 
-**Current focus:** Phase 01 — validation
+**Current focus:** Phase 02 — corpus-and-features
 
 ## Phase Progress
 
 | Phase | Name | Status | Completed |
 |-------|------|--------|-----------|
 | 1 | Validation | Complete | 2026-04-25 |
-| 2 | Corpus and Features | Not started | - |
+| 2 | Corpus and Features | In Progress | - |
 | 3 | Internal Rollout | Not started | - |
 
 ## Current Position
 
-Phase: 01 (validation) — COMPLETE
-Plan: Not started
+Phase: 02 (corpus-and-features) — EXECUTING
+Plan: 2 of 4
 
 - **Active phase:** 01-validation (complete)
 - **Active plan:** None — phase finished
@@ -54,6 +54,7 @@ Plan: Not started
 | 01-validation | 04 | 15min | 2 | 4 |
 | 01-validation | 05 | 30min | 2 | 6 |
 | 01-validation | 06 | 45min | 3 | 1 |
+| Phase 02-corpus-and-features P01 | 5min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,10 @@ Plan: Not started
 - railway.toml uses node dist/server/index.js as startCommand — avoids npm wrapper overhead and keeps startup fast — completed in 01-06
 - SSE keep-alive at 30s interval confirmed effective through Railway 60s proxy timeout in production at 92s idle — CORP-03 satisfied — completed in 01-06
 - Railway secrets stored in encrypted variable store, not railway.toml — T-06-01 Information Disclosure mitigated — completed in 01-06
+- Rate limiter in dedicated rateLimit.ts (not inline in index.ts) — keeps server entry focused on routing — completed in 02-01
+- validateTokenCached uses SHA-256 hash as cache key — raw token never in process memory; consistent with DB storage model — completed in 02-01
+- VITEST guard on app.listen prevents port binding during test imports — cleaner than startServer() refactor — completed in 02-01
+- supertest installed as devDependency for end-to-end HTTP-level session cap test in index.test.ts — completed in 02-01
 
 ### Known Risks
 
@@ -93,6 +98,6 @@ Plan: Not started
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 01-06 complete; Railway deployed at https://3gpp-mcp-production.up.railway.app, all Phase 1 criteria validated
-**Stopped at:** Phase 2 context gathered
-**Next action:** Begin Phase 2 (Corpus and Features)
+**Last updated:** 2026-04-25 — 02-01 complete; AUTH-01/02/03 server hardening implemented and tested
+**Stopped at:** Completed 02-01-PLAN.md
+**Next action:** Execute 02-02 (get_spec_section tool)
