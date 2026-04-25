@@ -26,12 +26,12 @@ This is a brownfield project. The core implementation is complete but has never 
   3. A natural-language query for a known clause (e.g., "S-GW behavior on Delete Session Request with missing TEID") returns verbatim spec text with `spec_id`, `release`, `section_number`, `page`, and a visible `corpus_miss` field in the response
   4. The deployed Railway instance stays connected through a 90-second idle period without the client disconnecting
   5. The `query_logs` table receives an entry for each query, containing both the `corpus_miss` boolean and the raw `max_score` float
-**Plans:** 1/6 plans executed
+**Plans:** 3/6 plans executed
 
 Plans:
 - [x] 01-01-PLAN.md — Package fixes + type contracts + search core refactor
-- [ ] 01-02-PLAN.md — Schema migrations + automated migration runner (pg) + DB apply
-- [ ] 01-03-PLAN.md — Server features: health, SSE, search params, queryLog, OBS-03
+- [x] 01-02-PLAN.md — Schema migrations + automated migration runner (pg) + DB apply
+- [x] 01-03-PLAN.md — Server features: health, SSE, search params, queryLog, OBS-03
 - [ ] 01-04-PLAN.md — Ingestion pipeline hardening: retry + chunk assertion
 - [ ] 01-05-PLAN.md — Integration tests + live credential verification
 - [ ] 01-06-PLAN.md — Railway deployment + 90s idle SSE validation
@@ -92,7 +92,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Validation | 1/6 | In Progress|  |
+| 1. Validation | 3/6 | In Progress|  |
 | 2. Corpus and Features | 0/? | Not started | - |
 | 3. Internal Rollout | 0/? | Not started | - |
 

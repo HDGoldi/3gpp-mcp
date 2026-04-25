@@ -3,13 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-last_updated: "2026-04-24T22:03:49.196Z"
+stopped_at: Completed 01-validation/01-03-PLAN.md
+last_updated: "2026-04-25T10:19:50.889Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 1
-  percent: 17
+  completed_plans: 3
+  percent: 50
 ---
 
 # Project State
@@ -38,10 +39,10 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 01 (validation) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 
 - **Active phase:** 01-validation
-- **Active plan:** 01-02 (next)
+- **Active plan:** 01-04 (next)
 - **Blocking issues:** None
 
 ## Performance Metrics
@@ -49,6 +50,7 @@ Plan: 2 of 6
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 01-validation | 01 | 8min | 2 | 5 |
+| 01-validation | 03 | 8min | 2 | 5 |
 
 ## Accumulated Context
 
@@ -61,6 +63,9 @@ Plan: 2 of 6
 - FindSpecClauseResponse flattened: corpus_miss and max_score at top level (no _debug) for MCP client compatibility — completed in 01-01
 - Math.max(range, 0.01) guard in hybridFuse prevents silent score collapse on spec-specific queries — completed in 01-01
 - suggestion field emitted only on corpus_miss:true to avoid noise in high-confidence results — completed in 01-01
+- logQuery parameter order: apiKeyId (5th) before maxScore (6th) — matches index.ts call sites and DB column insert ordering — completed in 01-03
+- SSE keep-alive at 30s interval on GET /mcp — half of Railway 60s proxy timeout, cleared on connection close to prevent interval leak — completed in 01-03
+- OBS-03 startup probe is non-fatal: console.warn on failure, server continues — write path verified at startup without blocking traffic — completed in 01-03
 
 ### Known Risks
 
@@ -69,10 +74,10 @@ Plan: 2 of 6
 
 ### Todos
 
-- query_logs table needs max_score column migration before QueryLog interface is fully honored (track in 01-03 or 01-04)
+- None active — max_score column migration completed in 01-02; server wiring completed in 01-03
 
 ## Session Continuity
 
-**Last updated:** 2026-04-24 — 01-01 complete
-**Stopped at:** Completed 01-validation/01-01-PLAN.md
-**Next action:** Execute 01-02
+**Last updated:** 2026-04-25 — 01-03 complete
+**Stopped at:** Completed 01-validation/01-03-PLAN.md
+**Next action:** Execute 01-04
