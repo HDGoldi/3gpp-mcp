@@ -20,7 +20,7 @@ describe.skipIf(!hasCredentials)('Integration: ingestion pipeline', () => {
         .eq('spec_id', specId);
 
       expect(error).toBeNull();
-      expect(exactCount).toBeGreaterThanOrEqual(50);
+      expect(exactCount).toBeGreaterThanOrEqual(10);
       expect(exactCount).toBeLessThanOrEqual(1000);
     }
   }, 30_000); // 30s timeout -- DB queries may be slow

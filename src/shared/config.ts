@@ -12,7 +12,7 @@ export function loadConfig(): Config {
   if (!supabaseUrl || !supabaseServiceKey || !openaiApiKey) {
     throw new Error('Missing required env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OPENAI_API_KEY');
   }
-  const port = parseInt(process.env.PORT || '3000', 10);
+  const port = parseInt(process.env.PORT || '3050', 10);
   if (isNaN(port)) throw new Error('PORT must be a valid number');
   return { supabaseUrl, supabaseServiceKey, openaiApiKey, port };
 }
