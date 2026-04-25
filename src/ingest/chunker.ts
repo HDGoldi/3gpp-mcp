@@ -3,6 +3,8 @@ import { normalizeSpecId } from '../shared/normalize.js';
 import type { ParsedPage } from './pdf.js';
 
 const HEADING_RE = /^(\d+(?:\.\d+)*)\s+([A-Z].*)/;
+// Matches a bare section number with no title (split across two PDF items)
+const SECTION_NUM_RE = /^(\d+(?:\.\d+)*)$/;
 const MIN_TOKENS = 50;
 const MAX_TOKENS = 2000;
 const SPLIT_TARGET = 1500;
@@ -122,20 +124,59 @@ export function chunkBySection(pages: ParsedPage[], specId: string, release: str
   const bfs = bodyFontSize(pages);
   const rawChunks: RawChunk[] = [];
   let current: RawChunk | null = null;
+  // Pending split-heading state: some PDFs emit the section number and title
+  // as two separate PDF text items at large font (e.g. "4.3" then "General").
+  let pendingNum: string | null = null;
+  let pendingPage = 0;
 
   for (const page of pages) {
     for (const item of page.items) {
-      const isHeading = item.fontSize > bfs && HEADING_RE.test(item.text.trim());
-      if (isHeading) {
+      const trimmed = item.text.trim();
+      const isLarge = item.fontSize > bfs;
+
+      // Case 1: combined "4.3.1 General" in a single item (original behaviour)
+      if (isLarge && HEADING_RE.test(trimmed)) {
+        pendingNum = null; // clear any pending number
         if (current) rawChunks.push(current);
-        const m = HEADING_RE.exec(item.text.trim())!;
+        const m = HEADING_RE.exec(trimmed)!;
         current = {
           sectionNumber: m[1],
           sectionTitle: m[2],
           pageStart: page.pageNumber,
           lines: [item.text],
         };
-      } else if (current) {
+        continue;
+      }
+
+      // Case 2: bare section number at large font — hold it, wait for title
+      if (isLarge && SECTION_NUM_RE.test(trimmed)) {
+        pendingNum = trimmed;
+        pendingPage = page.pageNumber;
+        continue;
+      }
+
+      // Case 3: title follows a pending section number at large font
+      // Reject ToC entries (dot leaders like "General ..........20") — they
+      // contain runs of dots and a trailing page number
+      const isTocEntry = /\.{3,}|\.+\s*\d+\s*$/.test(trimmed);
+      if (pendingNum !== null && isLarge && trimmed.length > 0 && /^[A-Z]/.test(trimmed) && !isTocEntry) {
+        if (current) rawChunks.push(current);
+        current = {
+          sectionNumber: pendingNum,
+          sectionTitle: trimmed,
+          pageStart: pendingPage,
+          lines: [`${pendingNum} ${trimmed}`],
+        };
+        pendingNum = null;
+        continue;
+      }
+
+      // Case 4: anything else at large font that didn't match — clear pending
+      if (isLarge && trimmed.length > 0) {
+        pendingNum = null;
+      }
+
+      if (current) {
         current.lines.push(item.text);
       }
     }
