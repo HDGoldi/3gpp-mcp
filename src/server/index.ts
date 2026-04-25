@@ -5,7 +5,8 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { loadConfig } from '../shared/config.js';
-import { extractBearerToken, validateToken } from './auth.js';
+import { extractBearerToken, validateTokenCached } from './auth.js';
+import { rateLimitMiddleware } from './rateLimit.js';
 import { findSpecClause } from './tools/findSpecClause.js';
 import { listSpecs } from './tools/listSpecs.js';
 import { logQuery } from './tools/queryLog.js';
@@ -32,6 +33,9 @@ function isToolError(v: unknown): v is ToolError {
 const config = loadConfig();
 const supabase = createClient(config.supabaseUrl, config.supabaseServiceKey);
 const app = express();
+
+// AUTH-03: Session cap constant
+const MAX_SESSIONS = 100;
 
 app.use(express.json()); // C1: Parse JSON request bodies
 
@@ -135,7 +139,7 @@ app.use('/mcp', async (req, res, next) => {
     res.status(401).json({ error: 'Missing Bearer token' });
     return;
   }
-  const { valid, keyId } = await validateToken(token, supabase);
+  const { valid, keyId } = await validateTokenCached(token, supabase);
   if (!valid) {
     res.status(401).json({ error: 'Invalid or revoked API key' });
     return;
@@ -143,6 +147,9 @@ app.use('/mcp', async (req, res, next) => {
   res.locals.keyId = keyId;
   next();
 });
+
+// AUTH-01: Per-key rate limiting (60 req/min fixed window)
+app.use('/mcp', rateLimitMiddleware);
 
 // Handle POST /mcp — main MCP endpoint
 app.post('/mcp', async (req, res) => {
@@ -153,6 +160,11 @@ app.post('/mcp', async (req, res) => {
     transport = transports.get(sessionId)!;
     sessionLastActivity.set(sessionId, Date.now());
   } else if (!sessionId) {
+    // AUTH-03: Session cap -- reject new sessions when at capacity
+    if (transports.size >= MAX_SESSIONS) {
+      res.status(503).json({ error: 'Server at capacity. Try again later.' });
+      return;
+    }
     const keyId = res.locals.keyId as string;
     transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID() });
     const server = createServer(keyId);
@@ -212,20 +224,26 @@ app.delete('/mcp', async (req, res) => {
   res.status(200).json({ ok: true });
 });
 
-app.listen(config.port, async () => {
-  console.log(`3gpp-mcp server listening on port ${config.port}`);
+// Testability exports — used by src/server/index.test.ts
+export { app, transports, MAX_SESSIONS };
 
-  // OBS-03: Verify query_logs write capability at startup
-  try {
-    const { data, error } = await supabase
-      .from('query_logs')
-      .insert({ query_text: '__startup_probe__', results: null, corpus_miss: false, api_key_id: null, max_score: null })
-      .select('id')
-      .single();
-    if (error || !data) throw new Error(error?.message ?? 'no data returned');
-    await supabase.from('query_logs').delete().eq('id', data.id);
-    console.log('[OBS-03] query_logs write check: OK');
-  } catch (err) {
-    console.warn(`[OBS-03] WARNING: query_logs write check FAILED — query logging may be broken: ${err instanceof Error ? err.message : err}`);
-  }
-});
+// Only start listening when not running under Vitest
+if (!process.env.VITEST) {
+  app.listen(config.port, async () => {
+    console.log(`3gpp-mcp server listening on port ${config.port}`);
+
+    // OBS-03: Verify query_logs write capability at startup
+    try {
+      const { data, error } = await supabase
+        .from('query_logs')
+        .insert({ query_text: '__startup_probe__', results: null, corpus_miss: false, api_key_id: null, max_score: null })
+        .select('id')
+        .single();
+      if (error || !data) throw new Error(error?.message ?? 'no data returned');
+      await supabase.from('query_logs').delete().eq('id', data.id);
+      console.log('[OBS-03] query_logs write check: OK');
+    } catch (err) {
+      console.warn(`[OBS-03] WARNING: query_logs write check FAILED — query logging may be broken: ${err instanceof Error ? err.message : err}`);
+    }
+  });
+}
