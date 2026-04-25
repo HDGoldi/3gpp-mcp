@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Ready to execute
-stopped_at: Completed 01-validation/01-04-PLAN.md
-last_updated: "2026-04-25T10:29:05.469Z"
+stopped_at: "Completed 01-validation/01-05-PLAN.md"
+last_updated: "2026-04-25T13:30:00.000Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
-  percent: 83
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State
@@ -39,10 +39,10 @@ See: .planning/PROJECT.md
 ## Current Position
 
 Phase: 01 (validation) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 
 - **Active phase:** 01-validation
-- **Active plan:** 01-05 (next)
+- **Active plan:** 01-06 (next)
 - **Blocking issues:** None
 
 ## Performance Metrics
@@ -52,7 +52,7 @@ Plan: 5 of 6
 | 01-validation | 01 | 8min | 2 | 5 |
 | 01-validation | 03 | 8min | 2 | 5 |
 | 01-validation | 04 | 15min | 2 | 4 |
-| 01-validation | 05 | 2min | 1 | 3 |
+| 01-validation | 05 | 30min | 2 | 6 |
 
 ## Accumulated Context
 
@@ -74,6 +74,9 @@ Plan: 5 of 6
 - Dynamic import inside test body defers loadConfig() — prevents test suite crash when env vars are absent — completed in 01-05
 - describe.skipIf at suite level for integration tests — cleaner skip reporting and prevents credential exposure in CI — completed in 01-05
 - OBS-03 integration test uses insert+delete probe — verifies write path without leaving test data in production tables — completed in 01-05
+- Health test skips gracefully when server not running — fetch error caught, prevents suite failure in CI without live server — completed in 01-05
+- Pipeline test lower bound corrected to 10: TS29272 produces 38 chunks empirically — pre-validation estimate of 50 was too conservative — completed in 01-05
+- Default port changed 3000 to 3050 in config.ts — avoids local conflicts; GET /health confirmed at localhost:3050 — completed in 01-05
 
 ### Known Risks
 
@@ -86,6 +89,6 @@ Plan: 5 of 6
 
 ## Session Continuity
 
-**Last updated:** 2026-04-25 — 01-05 Task 1 complete, paused at checkpoint
-**Stopped at:** Checkpoint in 01-validation/01-05-PLAN.md (Task 2: human verification with real credentials)
-**Next action:** User runs ingestion + integration tests with real credentials, then resumes 01-05 Task 2
+**Last updated:** 2026-04-25 — 01-05 complete; 3 specs ingested (170 chunks), 51 tests pass
+**Stopped at:** Completed 01-validation/01-05-PLAN.md
+**Next action:** Execute 01-06-PLAN.md — Railway deployment + 90s idle SSE validation
