@@ -38,8 +38,16 @@ async function main() {
       const sizeMB = (data.byteLength / 1_048_576).toFixed(1);
       const pages = await parsePdf(data);
       const chunks = chunkBySection(pages, entry.specId, entry.release);
+
+      // OBS-02: Assert chunk count is in expected range
+      if (chunks.length < 50 || chunks.length > 1000) {
+        console.warn(`[OBS-02] ${specId} chunk count ${chunks.length} outside expected 50–1000 range — check bodyFontSize heuristic`);
+      }
+
       const batches = Math.ceil(chunks.length / 100);
-      await embedChunks(chunks, config.openaiApiKey);
+      await embedChunks(chunks, config.openaiApiKey, (attempt, err) => {
+        console.log(`${label}: embed retry ${attempt}/3 — ${err.message}`);
+      });
       await upsertChunks(chunks, supabase);
 
       const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
