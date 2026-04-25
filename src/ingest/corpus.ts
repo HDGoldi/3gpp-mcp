@@ -12,8 +12,8 @@ export const CORPUS: CorpusEntry[] = [
   },
   {
     specId: 'TS 29.060',
-    release: '19.2.0',
-    url: 'https://www.etsi.org/deliver/etsi_ts/129000_129099/129060/19.02.00_60/ts_129060v190200p.pdf',
+    release: '19.0.0',
+    url: 'https://www.etsi.org/deliver/etsi_ts/129000_129099/129060/19.00.00_60/ts_129060v190000p.pdf',
   },
   {
     specId: 'TS 29.272',

@@ -1,6 +1,8 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { createRequire } from 'node:module';
 
-GlobalWorkerOptions.workerSrc = '';
+const require = createRequire(import.meta.url);
+GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
 
 export interface ParsedPage {
   pageNumber: number;
@@ -14,7 +16,9 @@ export async function fetchPdf(
   const delays = [1000, 2000, 4000];
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; 3gpp-mcp-ingest/1.0)' },
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.arrayBuffer();
     } catch (err) {
