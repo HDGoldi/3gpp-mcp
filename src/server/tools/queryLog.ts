@@ -6,14 +6,14 @@ export function logQuery(
   queryText: string,
   results: SearchResult[] | null,
   corpusMiss: boolean,
-  maxScore: number | null,
   apiKeyId: string,
+  maxScore: number | null,
 ): void {
   // Fire-and-forget — don't block the response
   Promise.resolve(
     supabase
       .from('query_logs')
-      .insert({ query_text: queryText, results, corpus_miss: corpusMiss, max_score: maxScore, api_key_id: apiKeyId }),
+      .insert({ query_text: queryText, results, corpus_miss: corpusMiss, api_key_id: apiKeyId, max_score: maxScore }),
   )
     .then(({ error }) => {
       if (error) console.error('Failed to log query:', error.message);

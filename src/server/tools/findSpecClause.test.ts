@@ -153,4 +153,37 @@ describe('findSpecClause', () => {
     expect((result as any).max_score).toBeGreaterThanOrEqual(0.75);
     expect(result).not.toHaveProperty('suggestion');
   });
+
+  test('passes filter_spec_id to RPC when spec_id option provided', async () => {
+    const sb = mockSupabase([
+      makeResult({ vector_score: 0.9, kw_score: 0.5 }),
+    ]);
+    await findSpecClause('GTPv2-C session handling details', 3, sb, 'key', { spec_id: 'TS 29.274' });
+    expect(sb.rpc).toHaveBeenCalledWith('match_chunks', expect.objectContaining({
+      filter_spec_id: 'TS29274',
+      filter_release: null,
+    }));
+  });
+
+  test('passes filter_release to RPC when release option provided', async () => {
+    const sb = mockSupabase([
+      makeResult({ vector_score: 0.9, kw_score: 0.5 }),
+    ]);
+    await findSpecClause('GTPv2-C session handling details', 3, sb, 'key', { release: '19.4.0' });
+    expect(sb.rpc).toHaveBeenCalledWith('match_chunks', expect.objectContaining({
+      filter_spec_id: null,
+      filter_release: '19.4.0',
+    }));
+  });
+
+  test('passes null filters when no options provided', async () => {
+    const sb = mockSupabase([
+      makeResult({ vector_score: 0.9, kw_score: 0.5 }),
+    ]);
+    await findSpecClause('GTPv2-C session handling details', 3, sb, 'key');
+    expect(sb.rpc).toHaveBeenCalledWith('match_chunks', expect.objectContaining({
+      filter_spec_id: null,
+      filter_release: null,
+    }));
+  });
 });

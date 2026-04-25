@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { FindSpecClauseResponse, HybridResult, SearchResult, ToolError } from '../../shared/types.js';
+import { normalizeSpecId } from '../../shared/normalize.js';
 
 const ERROR_MESSAGES: Record<ToolError['code'], string> = {
   EMBEDDING_FAILURE:
@@ -36,6 +37,7 @@ export async function findSpecClause(
   topK: number,
   supabase: SupabaseClient,
   openaiApiKey: string,
+  options?: { release?: string; spec_id?: string },
 ): Promise<FindSpecClauseResponse | ToolError> {
   if (!query.trim()) {
     return { error: ERROR_MESSAGES.NO_RESULTS, code: 'NO_RESULTS' };
@@ -60,6 +62,8 @@ export async function findSpecClause(
     query_embedding: embedding,
     query_text: query,
     match_count: topK * 3,
+    filter_spec_id: options?.spec_id ? normalizeSpecId(options.spec_id) : null,
+    filter_release: options?.release ?? null,
   });
 
   if (error || !data) {
